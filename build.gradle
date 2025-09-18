@@ -1,0 +1,68 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.automation.tutorialninja'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.seleniumhq.selenium:selenium-java:4.25.0'
+    implementation 'io.github.bonigarcia:webdrivermanager:5.6.2'
+
+    testImplementation 'io.cucumber:cucumber-java:7.18.1'
+    testImplementation 'io.cucumber:cucumber-testng:7.18.1'
+    testImplementation 'org.testng:testng:7.9.0'
+
+    implementation 'com.aventstack:extentreports:5.1.2'
+}
+
+// Configure test execution
+tasks.withType(Test).configureEach {
+    maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
+    
+    reports {
+        html.required = true
+        junitXml.required = true
+    }
+    
+    testLogging {
+        events = ["PASSED", "FAILED", "SKIPPED"]
+        exceptionFormat = "full"
+        showStandardStreams = false
+        showStackTraces = true
+    }
+    
+    // Configure for Gradle 9.0 compatibility
+    doFirst {
+        logger.info("Starting test execution for ${name}")
+    }
+}
+
+// Wrapper task for updating Gradle version
+tasks.wrapper {
+    gradleVersion = '8.14'
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+tasks.test {
+    useTestNG {
+        suites 'testng.xml'
+    }
+    
+    // Enable detailed test output
+    testLogging {
+        events = ["PASSED", "FAILED", "SKIPPED", "STARTED"]
+        exceptionFormat = "full"
+        showStandardStreams = true
+        showStackTraces = true
+    }
+}
